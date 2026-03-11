@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMA Research Topic Generator — Space Security Research Hub</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #07080f;
+    min-height: 100vh;
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+    color: #d8d0c0;
+  }
+  #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .star { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.5); }
+  .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 0 1.5rem 5rem; }
+
+  header { padding: 2.5rem 0 1.8rem; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 2rem; }
+  .eyebrow { font-size: 0.6rem; letter-spacing: 0.32em; color: #5878b0; text-transform: uppercase; margin-bottom: 0.5rem; }
+  h1 { font-size: clamp(1.4rem, 3.5vw, 2.1rem); font-weight: normal; color: #eae2d4; letter-spacing: -0.01em; margin-bottom: 0.35rem; }
+  .subtitle { font-size: 0.84rem; color: #6a7888; font-style: italic; line-height: 1.65; }
+
+  .progress-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+  .progress-track { flex: 1; height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2850a0, #50b090); border-radius: 2px; transition: width 0.4s ease; }
+  .progress-label { font-size: 0.7rem; color: #607080; letter-spacing: 0.1em; white-space: nowrap; }
+  #clearBtn {
+    background: none; border: 1px solid rgba(255,255,255,0.1); color: #607080;
+    cursor: pointer; font-size: 0.7rem; padding: 0.2rem 0.7rem; border-radius: 2px;
+    letter-spacing: 0.08em; font-family: inherit; display: none;
+  }
+  #clearBtn:hover { border-color: rgba(255,255,255,0.25); color: #90a0b0; }
+
+  .section-divider {
+    font-size: 0.58rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: #3a4a5a; margin: 1.2rem 0 0.55rem;
+    display: flex; align-items: center; gap: 0.7rem;
+  }
+  .section-divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.04); }
+
+  .matrix { display: flex; flex-direction: column; gap: 0.45rem; }
+  .comp-row { display: grid; grid-template-columns: 195px 1fr; gap: 0.5rem; align-items: center; }
+  .comp-label {
+    font-size: 0.66rem; letter-spacing: 0.07em; text-transform: uppercase;
+    color: #4a5a68; text-align: right; padding-right: 0.85rem;
+    border-right: 2px solid rgba(255,255,255,0.05);
+    transition: color 0.2s, border-color 0.2s; line-height: 1.4;
+  }
+  .comp-label.active { color: #90aace; border-right-color: rgba(70,120,200,0.4); }
+  .segments { display: flex; gap: 0.38rem; flex-wrap: wrap; }
+  .seg-btn {
+    padding: 0.3rem 0.82rem; border-radius: 2px; cursor: pointer;
+    font-size: 0.78rem; font-family: inherit;
+    transition: all 0.18s ease; letter-spacing: 0.03em;
+  }
+  .seg-btn:hover { filter: brightness(1.25); }
+
+  #output {
+    margin-top: 2rem; border: 1px dashed rgba(255,255,255,0.07);
+    border-radius: 4px; padding: 1.5rem; text-align: center;
+    color: #3a4a58; font-size: 0.82rem; font-style: italic;
+  }
+  #output.active {
+    border: 1px solid rgba(70,120,200,0.2);
+    background: rgba(15,30,65,0.35); text-align: left; padding: 0;
+  }
+  .out-section { padding: 1rem 1.3rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .out-section:last-child { border-bottom: none; }
+  .out-label { font-size: 0.6rem; color: #5070a0; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .combo-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .combo-tag { font-size: 0.68rem; padding: 0.13rem 0.48rem; border-radius: 2px; }
+  .topic-text { font-size: 0.97rem; color: #b8cce8; line-height: 1.6; font-style: italic; }
+  .rq-list { display: flex; flex-direction: column; gap: 0.6rem; }
+  .rq-item { display: flex; gap: 0.7rem; align-items: flex-start; }
+  .rq-num { font-size: 0.63rem; color: #2858a0; font-weight: bold; margin-top: 0.14rem; flex-shrink: 0; letter-spacing: 0.05em; }
+  .rq-text { font-size: 0.83rem; color: #8898b8; line-height: 1.6; }
+  .footer-note { font-size: 0.7rem; color: #303a48; text-align: center; margin-top: 1.1rem; font-style: italic; }
+
+  @media (max-width: 640px) {
+    .comp-row { grid-template-columns: 110px 1fr; }
+    .comp-label { font-size: 0.6rem; }
+  }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">General Morphological Analysis · Space Security Research Hub</div>
+    <h1>Research Topic Generator</h1>
+    <p class="subtitle">Select one segment per component to assemble a research combination — like Lego bricks, each click builds a unique research configuration.</p>
+  </header>
+
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-label" id="progressLabel">0/10 selected</span>
+    <button id="clearBtn" onclick="clearAll()">Clear all</button>
+  </div>
+
+  <div class="matrix" id="matrix"></div>
+  <div id="output">Select at least 3 segments to generate a research topic and questions</div>
+  <div class="footer-note" id="footerNote">3¹⁰ = 59,049 total possible combinations</div>
+</div>
+
+<script>
+const components = [
+  { id:"purpose",      label:"Purpose",                    group:"The Asset",          segments:["Military","Civilian","Dual-Use"] },
+  { id:"ownership",    label:"Ownership",                  group:"The Asset",          segments:["State","Private","Mixed"] },
+  { id:"location",     label:"Orbital Location",           group:"The Asset",          segments:["LEO","MEO","GEO"] },
+  { id:"segment",      label:"Space Segment",              group:"The Asset",          segments:["Ground","On-Orbit","Link"] },
+  { id:"threat",       label:"Threat Type",                group:"The Threat",         segments:["Kinetic","Cyber","Hybrid"] },
+  { id:"actor",        label:"Actor Type",                 group:"The Threat",         segments:["State Actor","Non-State Actor","IGO / IO"] },
+  { id:"temporal",     label:"Temporal Relevance",         group:"The Research Frame", segments:["Past","Present","Future"] },
+  { id:"main",         label:"Main Research Area",         group:"The Research Frame", segments:["Law","Policy","Tech"] },
+  { id:"supporting",   label:"Supporting Research Area",   group:"The Research Frame", segments:["Law","Policy","Tech"] },
+  { id:"jurisdiction", label:"Regulatory Jurisdiction",    group:"The Research Frame", segments:["National","Regional","International"] },
+];
+
+const colors = {
+  "Military":         { bg:"rgba(170,55,55,0.16)",   border:"rgba(210,80,80,0.5)",   text:"#e08888", active:"rgba(200,75,75,0.28)" },
+  "Civilian":         { bg:"rgba(55,130,175,0.16)",  border:"rgba(80,160,210,0.5)",  text:"#78b8e0", active:"rgba(75,155,205,0.28)" },
+  "Dual-Use":         { bg:"rgba(155,115,55,0.16)",  border:"rgba(200,160,75,0.5)",  text:"#d0b465", active:"rgba(195,155,70,0.28)" },
+  "State":            { bg:"rgba(95,55,175,0.16)",   border:"rgba(135,90,220,0.5)",  text:"#a888e0", active:"rgba(130,85,215,0.28)" },
+  "Private":          { bg:"rgba(55,175,115,0.16)",  border:"rgba(80,210,140,0.5)",  text:"#78d0a0", active:"rgba(75,205,135,0.28)" },
+  "Mixed":            { bg:"rgba(155,95,135,0.16)",  border:"rgba(200,130,180,0.5)", text:"#cc88c0", active:"rgba(195,125,175,0.28)" },
+  "LEO":              { bg:"rgba(35,115,195,0.16)",  border:"rgba(60,150,240,0.5)",  text:"#68a8f0", active:"rgba(55,145,235,0.28)" },
+  "MEO":              { bg:"rgba(35,155,155,0.16)",  border:"rgba(60,200,200,0.5)",  text:"#68cccc", active:"rgba(55,195,195,0.28)" },
+  "GEO":              { bg:"rgba(55,75,195,0.16)",   border:"rgba(85,110,240,0.5)",  text:"#88a0f0", active:"rgba(80,105,235,0.28)" },
+  "Ground":           { bg:"rgba(135,95,55,0.16)",   border:"rgba(180,130,75,0.5)",  text:"#c0a068", active:"rgba(175,125,70,0.28)" },
+  "On-Orbit":         { bg:"rgba(75,55,155,0.16)",   border:"rgba(110,90,200,0.5)",  text:"#9888d8", active:"rgba(105,85,195,0.28)" },
+  "Link":             { bg:"rgba(55,155,95,0.16)",   border:"rgba(80,200,130,0.5)",  text:"#78cc98", active:"rgba(75,195,125,0.28)" },
+  "Kinetic":          { bg:"rgba(195,75,55,0.16)",   border:"rgba(240,110,88,0.5)",  text:"#f08878", active:"rgba(235,105,83,0.28)" },
+  "Cyber":            { bg:"rgba(35,175,135,0.16)",  border:"rgba(60,220,170,0.5)",  text:"#58d4a8", active:"rgba(55,215,165,0.28)" },
+  "Hybrid":           { bg:"rgba(155,75,155,0.16)",  border:"rgba(200,110,200,0.5)", text:"#cc88cc", active:"rgba(195,105,195,0.28)" },
+  "State Actor":      { bg:"rgba(175,80,80,0.16)",   border:"rgba(220,110,110,0.5)", text:"#e09898", active:"rgba(215,105,105,0.28)" },
+  "Non-State Actor":  { bg:"rgba(80,140,80,0.16)",   border:"rgba(110,185,110,0.5)", text:"#90d090", active:"rgba(105,180,105,0.28)" },
+  "IGO / IO":         { bg:"rgba(80,100,175,0.16)",  border:"rgba(110,140,220,0.5)", text:"#98b8e8", active:"rgba(105,135,215,0.28)" },
+  "Past":             { bg:"rgba(115,95,75,0.16)",   border:"rgba(158,138,110,0.5)", text:"#b8a888", active:"rgba(153,133,105,0.28)" },
+  "Present":          { bg:"rgba(75,155,75,0.16)",   border:"rgba(110,200,110,0.5)", text:"#88cc88", active:"rgba(105,195,105,0.28)" },
+  "Future":           { bg:"rgba(75,115,195,0.16)",  border:"rgba(110,158,240,0.5)", text:"#88b0f8", active:"rgba(105,153,235,0.28)" },
+  "Law":              { bg:"rgba(175,145,55,0.16)",  border:"rgba(220,190,78,0.5)",  text:"#d8be68", active:"rgba(215,185,73,0.28)" },
+  "Policy":           { bg:"rgba(55,135,195,0.16)",  border:"rgba(88,178,240,0.5)",  text:"#78bcf8", active:"rgba(83,173,235,0.28)" },
+  "Tech":             { bg:"rgba(55,175,155,0.16)",  border:"rgba(88,220,198,0.5)",  text:"#68d8c0", active:"rgba(83,215,193,0.28)" },
+  "National":         { bg:"rgba(175,135,55,0.16)",  border:"rgba(220,178,78,0.5)",  text:"#d8c065", active:"rgba(215,173,73,0.28)" },
+  "Regional":         { bg:"rgba(75,155,135,0.16)",  border:"rgba(100,200,178,0.5)", text:"#78ccc0", active:"rgba(95,195,173,0.28)" },
+  "International":    { bg:"rgba(95,75,195,0.16)",   border:"rgba(138,118,240,0.5)", text:"#a898f0", active:"rgba(133,113,235,0.28)" },
+};
+
+const selections = {};
+
+// Stars
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random() > 0.82 ? 2 : 1;
+  s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;opacity:${0.08+Math.random()*0.45}`;
+  starsEl.appendChild(s);
+}
+
+// Build matrix
+const matrixEl = document.getElementById('matrix');
+let lastGroup = null;
+components.forEach(comp => {
+  if (comp.group !== lastGroup) {
+    const d = document.createElement('div');
+    d.className = 'section-divider';
+    d.textContent = comp.group;
+    matrixEl.appendChild(d);
+    lastGroup = comp.group;
+  }
+  const row = document.createElement('div');
+  row.className = 'comp-row';
+  row.innerHTML = `<div class="comp-label" id="label-${comp.id}">${comp.label}</div><div class="segments" id="segs-${comp.id}"></div>`;
+  matrixEl.appendChild(row);
+  const segsEl = document.getElementById('segs-' + comp.id);
+  comp.segments.forEach(seg => {
+    const c = colors[seg] || { bg:"rgba(80,80,80,0.15)", border:"rgba(120,120,120,0.4)", text:"#aaa", active:"rgba(120,120,120,0.28)" };
+    const btn = document.createElement('button');
+    btn.className = 'seg-btn';
+    btn.id = `btn-${comp.id}-${seg.replace(/[\s\/]/g,'_')}`;
+    btn.textContent = seg;
+    btn.style.cssText = `background:${c.bg};border:1px solid rgba(255,255,255,0.06);color:#5a6878;`;
+    btn.onclick = () => toggleSeg(comp.id, seg, btn, c);
+    segsEl.appendChild(btn);
+  });
+});
+
+function toggleSeg(compId, seg, btn, c) {
+  if (selections[compId] === seg) {
+    delete selections[compId];
+    btn.style.cssText = `background:${c.bg};border:1px solid rgba(255,255,255,0.06);color:#5a6878;transform:none;box-shadow:none;`;
+    document.getElementById('label-' + compId).classList.remove('active');
+  } else {
+    if (selections[compId]) {
+      const prev = selections[compId];
+      const prevC = colors[prev] || {};
+      const prevBtn = document.getElementById(`btn-${compId}-${prev.replace(/[\s\/]/g,'_')}`);
+      if (prevBtn) prevBtn.style.cssText = `background:${prevC.bg};border:1px solid rgba(255,255,255,0.06);color:#5a6878;transform:none;box-shadow:none;`;
+    }
+    selections[compId] = seg;
+    btn.style.cssText = `background:${c.active};border:1px solid ${c.border};color:${c.text};transform:translateY(-1px);box-shadow:0 2px 14px ${c.active};`;
+    document.getElementById('label-' + compId).classList.add('active');
+  }
+  updateUI();
+}
+
+function clearAll() {
+  Object.keys(selections).forEach(k => delete selections[k]);
+  components.forEach(comp => {
+    document.getElementById('label-' + comp.id).classList.remove('active');
+    comp.segments.forEach(seg => {
+      const c = colors[seg] || {};
+      const btn = document.getElementById(`btn-${comp.id}-${seg.replace(/[\s\/]/g,'_')}`);
+      if (btn) btn.style.cssText = `background:${c.bg};border:1px solid rgba(255,255,255,0.06);color:#5a6878;transform:none;box-shadow:none;`;
+    });
+  });
+  updateUI();
+}
+
+function updateUI() {
+  const count = Object.keys(selections).length;
+  document.getElementById('progressFill').style.width = (count / 10 * 100) + '%';
+  document.getElementById('progressLabel').textContent = `${count}/10 selected`;
+  document.getElementById('clearBtn').style.display = count > 0 ? 'inline-block' : 'none';
+  document.getElementById('footerNote').textContent = count === 10
+    ? `Full 10-component combination · 3¹⁰ = 59,049 possible configurations`
+    : `3¹⁰ = 59,049 total possible combinations · ${count} component${count!==1?'s':''} selected`;
+
+  const output = document.getElementById('output');
+  if (count < 3) {
+    output.className = '';
+    output.innerHTML = 'Select at least 3 segments to generate a research topic and questions';
+    return;
+  }
+
+  const topic = generateTopic(selections);
+  const questions = generateQuestions(selections);
+  output.className = 'active';
+
+  const tags = components.filter(c => selections[c.id]).map(c => {
+    const seg = selections[c.id];
+    const col = colors[seg] || {};
+    return `<span class="combo-tag" style="background:${col.active||'rgba(70,110,170,0.28)'};border:1px solid ${col.border||'rgba(80,120,180,0.4)'};color:${col.text||'#88a8d8'}">${c.label}: <strong>${seg}</strong></span>`;
+  }).join('');
+
+  const rqsHtml = questions.map((q,i) =>
+    `<div class="rq-item"><span class="rq-num">RQ${i+1}</span><span class="rq-text">${q}</span></div>`
+  ).join('');
+
+  output.innerHTML = `
+    <div class="out-section">
+      <div class="out-label">Active Combination</div>
+      <div class="combo-tags">${tags}</div>
+    </div>
+    <div class="out-section">
+      <div class="out-label">Generated Research Topic</div>
+      <div class="topic-text">"${topic}"</div>
+    </div>
+    ${questions.length ? `<div class="out-section"><div class="out-label">Suggested Research Questions</div><div class="rq-list">${rqsHtml}</div></div>` : ''}
+  `;
+}
+
+function generateTopic(s) {
+  const temporalMap = { Past:"Historical Analysis of", Present:"Governing", Future:"Future Frameworks for" };
+  const mainMap     = { Law:"Legal", Policy:"Policy", Tech:"Technical" };
+  const threatMap   = { Kinetic:"Kinetic Threats to", Cyber:"Cyber Threats to", Hybrid:"Hybrid Security Threats to" };
+  const jurisdMap   = { National:"Domestic", Regional:"Regional", International:"International" };
+  const actorMap    = { "State Actor":"State-Sponsored", "Non-State Actor":"Non-State", "IGO / IO":"Intergovernmental" };
+
+  const t   = temporalMap[s.temporal]   || "";
+  const m   = mainMap[s.main]           || (s.main||"");
+  const th  = threatMap[s.threat]       || (s.threat ? s.threat+" Threats to" : "");
+  const j   = jurisdMap[s.jurisdiction] || "";
+  const o   = s.ownership ? s.ownership+"-Owned" : "";
+  const l   = s.location  || "";
+  const seg = s.segment   ? s.segment+"-Segment" : "";
+  const p   = s.purpose   || "";
+  const act = actorMap[s.actor] || "";
+  const sup = (s.supporting && s.supporting !== s.main) ? ` (with ${s.supporting} implications)` : "";
+
+  if (t && m && th) {
+    return [t, j, m, "Frameworks for", act, th, p, o, seg, l, "Space Systems"+sup]
+      .filter(x=>x).join(" ").replace(/\s+/g," ").trim();
+  }
+  return "Space Security Research Inquiry: " + components.filter(c=>s[c.id]).map(c=>s[c.id]).join(" · ");
+}
+
+function generateQuestions(s) {
+  const qs = [];
+
+  if (s.threat === "Cyber") {
+    qs.push("How should attribution challenges unique to space cyber operations be addressed within existing international norms and treaty frameworks?");
+    if (s.actor === "Non-State Actor") qs.push("What legal mechanisms exist to hold non-state actors accountable for cyber attacks on space infrastructure?");
+  }
+  if (s.threat === "Kinetic") {
+    qs.push("How does the threat of kinetic anti-satellite weapons interact with emerging space security governance frameworks?");
+    if (s.actor === "State Actor") qs.push("How should international law address state responsibility for kinetic attacks on space systems used for dual-use purposes?");
+  }
+  if (s.threat === "Hybrid") {
+    qs.push("How do hybrid threats — combining kinetic and cyber dimensions — challenge the adequacy of current space security legal and policy frameworks?");
+  }
+  if (s.actor === "State Actor" && s.main === "Law") {
+    qs.push("To what extent does state responsibility under international law extend to cyber or kinetic operations against foreign space systems?");
+  }
+  if (s.actor === "Non-State Actor" && s.main === "Policy") {
+    qs.push("How should space security policy frameworks address threats posed by non-state actors, including rogue commercial operators and hacktivist groups?");
+  }
+  if (s.actor === "IGO / IO") {
+    qs.push("What role should intergovernmental organisations such as ITU, UNOOSA, or NATO play in coordinating space security governance?");
+  }
+  if (s.main === "Law" || s.supporting === "Law") {
+    if (s.purpose === "Military") qs.push("What obligations does international humanitarian law impose on states conducting or responding to operations targeting military space systems?");
+    if (s.purpose === "Civilian") qs.push("How do existing outer space treaties address the security obligations of civilian satellite operators under active threat?");
+    if (s.purpose === "Dual-Use") qs.push("How should dual-use space systems be classified under international security law when they become targets of hostile action?");
+    if (s.ownership === "Private") qs.push("What liability and due diligence obligations apply to private satellite operators under international space security law?");
+    if (s.ownership === "State") qs.push("How does state ownership of space assets affect attribution and legal consequences when those systems are attacked?");
+    if (s.ownership === "Mixed") qs.push("How do mixed public-private ownership structures complicate legal accountability when space systems are compromised?");
+  }
+  if (s.main === "Policy" || s.supporting === "Policy") {
+    if (s.location === "LEO") qs.push("What regulatory gaps exist in governing security standards for the rapidly expanding LEO commercial mega-constellation market?");
+    if (s.location === "GEO") qs.push("How should national and international bodies coordinate security policies for GEO assets underpinning critical infrastructure?");
+    if (s.location === "MEO") qs.push("Are existing ITU and national regulatory frameworks adequate for governing the security of MEO navigation satellite systems?");
+    if (s.temporal === "Future") qs.push("What anticipatory policy instruments are needed today to govern security risks in next-generation space architectures?");
+    if (s.temporal === "Past") qs.push("What lessons do historical space security incidents offer for the design of contemporary regulatory frameworks?");
+    if (s.temporal === "Present") qs.push("How adequate are current national space security strategies in addressing the convergence of commercial expansion and geopolitical competition?");
+  }
+  if (s.segment === "Ground") qs.push("Are ground station security standards sufficient given their role as the most operationally vulnerable segment of the space architecture?");
+  if (s.segment === "Link") qs.push("What regulatory frameworks should govern the security of uplink, downlink, and inter-satellite communications in commercial space operations?");
+  if (s.segment === "On-Orbit") qs.push("How should on-orbit security vulnerabilities be addressed given the impossibility of physical intervention once assets are in space?");
+  if (s.jurisdiction === "National") qs.push("How should national governments design domestic space security regulatory frameworks that remain interoperable with emerging international norms?");
+  if (s.jurisdiction === "Regional") qs.push("What role should regional bodies such as the EU, African Union, or ASEAN play in harmonising space security regulation across member states?");
+  if (s.jurisdiction === "International") qs.push("How can international coordination mechanisms address the jurisdictional fragmentation inherent in governing global space security threats?");
+
+  if (qs.length === 0) {
+    qs.push("How should regulatory frameworks be structured to address emerging security risks in this space domain configuration?");
+    qs.push("What gaps exist between current legal norms and the operational realities faced by space system operators under this threat scenario?");
+  }
+  return qs.slice(0, 3);
+}
+
+updateUI();
+</script>
+</body>
+</html>
